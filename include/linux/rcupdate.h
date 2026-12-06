@@ -883,4 +883,34 @@ static inline notrace void rcu_read_unlock_sched_notrace(void)
 #endif /* #else #ifdef CONFIG_ARCH_WEAK_RELEASE_ACQUIRE */
 
 
+/**
+ * rcu_replace_pointer() - replace an RCU pointer, returning its old value
+ * @rcu_ptr: RCU pointer, whose old value is returned
+ * @ptr: regular pointer
+ * @c: the lockdep conditions under which the dereference will take place
+ */
+#define rcu_replace_pointer(rcu_ptr, ptr, c)				\
+({									\
+	typeof(ptr) __tmp = rcu_dereference_protected((rcu_ptr), (c));	\
+	rcu_assign_pointer((rcu_ptr), (ptr));				\
+	__tmp;								\
+})
+
+/* softirq quiescent state: 4.19 only has the cond_resched flavor */
+#define rcu_softirq_qs()	rcu_all_qs()
+
+/*
+ * rcu_softirq_qs_periodic - report a softirq quiescent state about every
+ * 100ms from long-running softirq loops (used by cpumap).
+ */
+#define rcu_softirq_qs_periodic(old_ts) \
+do { \
+	if (time_after(jiffies, (old_ts) + HZ / 10)) { \
+		preempt_disable(); \
+		rcu_softirq_qs(); \
+		preempt_enable(); \
+		(old_ts) = jiffies; \
+	} \
+} while (0)
+
 #endif /* __LINUX_RCUPDATE_H */

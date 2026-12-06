@@ -278,6 +278,32 @@ extern long notrace probe_user_write(void __user *dst, const void *src, size_t s
 extern long notrace __probe_user_write(void __user *dst, const void *src, size_t size);
 
 extern long strncpy_from_unsafe(char *dst, const void *unsafe_addr, long count);
+
+int check_zeroed_user(const void __user *from, size_t size);
+
+/*
+ * *_nofault names used by the backported BPF code, mapped onto the 4.19
+ * probe_* primitives.
+ */
+static inline long copy_from_kernel_nofault(void *dst, const void *src, size_t size)
+{
+	return probe_kernel_read(dst, src, size);
+}
+
+static inline long copy_from_user_nofault(void *dst, const void __user *src, size_t size)
+{
+	return probe_user_read(dst, src, size);
+}
+
+static inline long notrace copy_to_user_nofault(void __user *dst, const void *src, size_t size)
+{
+	return probe_user_write(dst, src, size);
+}
+
+static inline long strncpy_from_kernel_nofault(char *dst, const void *unsafe_addr, long count)
+{
+	return strncpy_from_unsafe(dst, unsafe_addr, count);
+}
 long strncpy_from_user_nofault(char *dst, const void __user *unsafe_addr,
 		long count);
 extern long strnlen_unsafe_user(const void __user *unsafe_addr, long count);

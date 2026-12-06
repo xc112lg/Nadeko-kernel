@@ -26,6 +26,10 @@ extern void print_stack_trace(struct stack_trace *trace, int spaces);
 extern int snprint_stack_trace(char *buf, size_t size,
 			struct stack_trace *trace, int spaces);
 
+unsigned int stack_trace_save_tsk(struct task_struct *task,
+				 unsigned long *store, unsigned int size,
+				 unsigned int skipnr);
+
 #ifdef CONFIG_USER_STACKTRACE_SUPPORT
 extern void save_stack_trace_user(struct stack_trace *trace);
 #else
@@ -36,6 +40,13 @@ extern void save_stack_trace_user(struct stack_trace *trace);
 # define save_stack_trace(trace)			do { } while (0)
 # define save_stack_trace_tsk(tsk, trace)		do { } while (0)
 # define save_stack_trace_user(trace)			do { } while (0)
+static inline unsigned int stack_trace_save_tsk(struct task_struct *task,
+						unsigned long *store,
+						unsigned int size,
+						unsigned int skipnr)
+{
+	return 0;
+}
 # define print_stack_trace(trace, spaces)		do { } while (0)
 # define snprint_stack_trace(buf, size, trace, spaces)	do { } while (0)
 # define save_stack_trace_tsk_reliable(tsk, trace)	({ -ENOSYS; })

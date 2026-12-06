@@ -85,4 +85,13 @@
 #define _Static_assert(expr, ...)
 #endif
 
+/**
+ * static_assert - check integer constant expression at build time
+ *
+ * Wrapper for the C11 _Static_assert with an optional message; unlike
+ * BUILD_BUG_ON() it works at global scope.
+ */
+#define static_assert(expr, ...) __static_assert(expr, ##__VA_ARGS__, #expr)
+#define __static_assert(expr, msg, ...) _Static_assert(expr, msg)
+
 #endif	/* _LINUX_BUILD_BUG_H */

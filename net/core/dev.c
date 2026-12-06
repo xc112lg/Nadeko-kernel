@@ -8091,6 +8091,14 @@ static void dev_xdp_uninstall(struct net_device *dev)
  *
  *	Set or clear a bpf program for a device
  */
+/* XDP bpf_link attach is not backported: XDP programs attach through
+ * dev_change_xdp_fd() (netlink) only.
+ */
+int bpf_xdp_link_attach(const union bpf_attr *attr, struct bpf_prog *prog)
+{
+	return -EOPNOTSUPP;
+}
+
 int dev_change_xdp_fd(struct net_device *dev, struct netlink_ext_ack *extack,
 		      int fd, u32 flags)
 {

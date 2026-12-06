@@ -32,6 +32,22 @@
 #include <linux/mm.h>
 #include <linux/fs.h>
 
+/*
+ * Kernel lockdown is not part of this kernel; the BPF code only needs the
+ * reasons it checks, and nothing ever locks the kernel down.
+ */
+enum lockdown_reason {
+	LOCKDOWN_NONE,
+	LOCKDOWN_BPF_WRITE_USER,
+	LOCKDOWN_BPF_READ,
+	LOCKDOWN_CONFIDENTIALITY_MAX,
+};
+
+static inline int security_locked_down(enum lockdown_reason what)
+{
+	return 0;
+}
+
 struct linux_binprm;
 struct cred;
 struct rlimit;

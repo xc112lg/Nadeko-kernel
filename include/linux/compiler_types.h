@@ -330,4 +330,19 @@ struct ftrace_likely_data {
  */
 #define noinline_for_stack noinline
 
+/*
+ * fallthrough: statement-level marker for intentional switch fall-through
+ * (backported with the BPF verifier, which uses it).
+ */
+#ifndef fallthrough
+# if defined(__has_attribute)
+#  if __has_attribute(__fallthrough__)
+#   define fallthrough                    __attribute__((__fallthrough__))
+#  endif
+# endif
+# ifndef fallthrough
+#  define fallthrough                    do {} while (0)  /* fallthrough */
+# endif
+#endif
+
 #endif /* __LINUX_COMPILER_TYPES_H */
