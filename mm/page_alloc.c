@@ -1384,7 +1384,10 @@ static void __init __free_pages_boot_core(struct page *page, unsigned int order)
 	__ClearPageReserved(p);
 	set_page_count(p, 0);
 
-	atomic_long_add(nr_pages, &page_zone(page)->managed_pages);
+	/* managed_pages is a plain unsigned long here; newer clang rejects the
+	 * implicit pointer conversion, the cast keeps the atomic add as is.
+	 */
+	atomic_long_add(nr_pages, (atomic_long_t *)&page_zone(page)->managed_pages);
 	set_page_refcounted(page);
 	__free_pages(page, order);
 }
