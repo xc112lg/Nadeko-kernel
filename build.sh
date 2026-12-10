@@ -125,6 +125,19 @@ EOF
     printf 'Compiler cache: %s\n' "$CCACHE_DIR"
 fi
 
+compile_header_script="$source_dir/scripts/mkcompile_h"
+if ! grep -Fqx 'LINUX_COMPILE_BY="zyexro_+_dre698_+_xc112lg"' "$compile_header_script" ||
+   ! grep -Fqx 'LINUX_COMPILE_HOST="mikuserver"' "$compile_header_script"; then
+    sed -i \
+        -e '/if test -z "\$KBUILD_BUILD_USER"; then/,/^fi$/c\
+LINUX_COMPILE_BY="zyexro_+_dre698_+_xc112lg"' \
+        -e '/if test -z "\$KBUILD_BUILD_HOST"; then/,/^fi$/c\
+LINUX_COMPILE_HOST="mikuserver"' \
+        "$compile_header_script"
+fi
+grep -Fx 'LINUX_COMPILE_BY="zyexro_+_dre698_+_xc112lg"' "$compile_header_script"
+grep -Fx 'LINUX_COMPILE_HOST="mikuserver"' "$compile_header_script"
+
 make_args=(
     -C "$source_dir" O="$output_dir" ARCH=arm64
     LLVM=1 LLVM_IAS=1 CC="$cc" LD=ld.lld AR=llvm-ar NM=llvm-nm
